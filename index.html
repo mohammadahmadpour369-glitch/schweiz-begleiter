@@ -358,7 +358,8 @@
             body: JSON.stringify({ mode: 'translate', text, from, to })
           });
           const data = await res.json();
-          out.textContent = data.result || 'پاسخ خالی دریافت شد.';
+          out.textContent = data.translation || data.result || data.error || 'پاسخ خالی دریافت شد.';
+          
           return;
         } catch (e) {
           out.textContent = 'خطا در اتصال به Proxy ترجمه.';
