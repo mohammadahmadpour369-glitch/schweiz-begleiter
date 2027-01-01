@@ -17,7 +17,16 @@ export default async function handler(req, res) {
 
   try {
     const body = typeof req.body === "string" ? JSON.parse(req.body) : (req.body || {});
-    const { mode, text, prompt, targetLang, sourceLang, imageBase64, audioBase64, profile } = body;
+    const {
+      mode,
+      text,
+      prompt,
+      targetLang,
+      sourceLang,
+      imageBase64,
+      audioBase64,
+      profile
+    } = body;
 
     const parts = [];
     let finalText = (text || prompt || "").trim();
@@ -48,7 +57,9 @@ export default async function handler(req, res) {
       return res.status(400).json({ error: "Empty request" });
     }
 
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`;
+    const model = "gemini-3.5-flash-lite";
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
+
     const response = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -66,7 +77,7 @@ export default async function handler(req, res) {
       data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim() ||
       "No response";
 
-    return res.status(200).json({ text: reply, reply });
+    return res.status(200).json({ text: reply, reply, translation: reply });
   } catch (err) {
     return res.status(500).json({ error: err.message || "Server error" });
   }
