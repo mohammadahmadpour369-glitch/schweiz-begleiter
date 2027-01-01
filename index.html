@@ -3,242 +3,238 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schweiz Begleiter | AI & Universal Translator</title>
+  <title>Schweiz Begleiter</title>
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --ch-red: #da291c;
-      --ch-red-dark: #991b1b;
-      --glass: rgba(15, 23, 42, 0.88);
-      --glass-2: rgba(15, 23, 42, 0.96);
-      --text: #f8fafc;
-      --muted: #cbd5e1;
-      --accent: #22c55e;
-      --border: rgba(255, 255, 255, 0.18);
+      --red: #da291c;
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --line: rgba(15, 23, 42, 0.12);
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      color: var(--text);
-      padding-bottom: 88px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      padding-bottom: 84px;
       min-height: 100vh;
-      background-color: var(--ch-red);
-      background-image:
-        linear-gradient(180deg, rgba(15, 23, 42, 0.56), rgba(15, 23, 42, 0.82)),
-        linear-gradient(to right, transparent 38%, #ffffff 38%, #ffffff 62%, transparent 62%),
-        linear-gradient(to bottom, transparent 38%, #ffffff 38%, #ffffff 62%, transparent 62%);
-      background-attachment: fixed;
     }
     header {
       position: sticky;
       top: 0;
       z-index: 30;
-      background: var(--glass-2);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border);
+      border-bottom: 1px solid var(--line);
       padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
     }
-    .creator-badge { display: flex; align-items: center; gap: 10px; }
-    .creator-avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 2px solid #ffffff;
-      background: var(--ch-red-dark);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 14px;
-      overflow: hidden;
-      flex-shrink: 0;
-    }
-    .creator-avatar img { width: 100%; height: 100%; object-fit: cover; }
-    header h1 { margin: 0; font-size: 15px; }
-    header small { color: var(--muted); font-size: 11px; display: block; }
-    main { max-width: 880px; margin: 0 auto; padding: 12px; }
-    .panel { display: none; }
-    .panel.active { display: block; }
-    .card {
-      background: var(--glass);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-    h3 { margin: 0 0 10px; font-size: 15px; }
-    .stories { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
-    .story { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 68px; cursor: pointer; }
-    .story-ring {
-      width: 58px; height: 58px; border-radius: 50%; padding: 2px;
-      background: linear-gradient(135deg, #ffffff, #f87171, #22c55e);
+    .creator-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 2px solid var(--red);
+      background: #fee2e2; color: var(--red);
       display: flex; align-items: center; justify-content: center;
+      font-weight: 800; overflow: hidden; flex-shrink: 0;
     }
-    .story-ring span {
-      width: 100%; height: 100%; border-radius: 50%; background: var(--glass-2);
-      display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700;
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    header h1 { margin: 0; font-size: 15px; font-weight: 800; }
+    header small {
+      color: var(--muted); font-size: 11.5px; display: block;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .story small { font-size: 11px; color: var(--muted); text-align: center; }
+    .pill-btn {
+      background: #f1f5f9; color: var(--ink); border: 1px solid var(--line);
+      border-radius: 999px; padding: 7px 12px; font-size: 12px; font-weight: 700; cursor: pointer;
+    }
+    main { max-width: 820px; margin: 0 auto; padding: 16px; }
+    .panel { display: none; }
+    .panel.active { display: block; animation: popIn 0.16s ease-out; }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+    }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; margin-bottom: 10px;
+    }
+    .panel-head h3 { margin: 0; font-size: 15px; font-weight: 800; }
+    .close-panel {
+      width: auto; margin: 0; padding: 6px 12px; border-radius: 999px;
+      background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); font-size: 12px;
+    }
     .row { display: flex; gap: 8px; flex-wrap: wrap; }
-    .row > * { flex: 1 1 160px; }
+    .row > * { flex: 1 1 155px; }
     textarea, select, input, button {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 11px;
-      border: 1px solid var(--border);
-      background: rgba(2, 6, 23, 0.78);
-      color: var(--text);
-      margin-top: 8px;
-      font-size: 14px;
+      width: 100%; padding: 11px 13px; border-radius: 13px;
+      border: 1px solid var(--line); background: #ffffff; color: var(--ink);
+      margin-top: 8px; font-size: 14px;
     }
-    button { background: var(--accent); color: #052e16; font-weight: 800; border: none; cursor: pointer; }
-    button.secondary {
-      background: rgba(30, 41, 59, 0.92); color: var(--text); border: 1px solid var(--border); font-weight: 600;
+    button {
+      background: var(--red); color: #ffffff; font-weight: 700; border: none; cursor: pointer;
+    }
+    button.ghost {
+      background: #f1f5f9; color: var(--ink); border: 1px solid var(--line);
     }
     .out {
-      margin-top: 10px; white-space: pre-wrap; background: rgba(2, 6, 23, 0.72);
-      border: 1px solid var(--border); padding: 12px; border-radius: 11px; min-height: 54px; line-height: 1.6;
+      margin-top: 10px; white-space: pre-wrap; background: #f8fafc;
+      border: 1px solid var(--line); border-radius: 14px; padding: 12px;
+      min-height: 54px; line-height: 1.6; font-size: 13.5px;
     }
-    .preview-img { max-width: 100%; max-height: 220px; border-radius: 10px; margin-top: 8px; display: none; }
-    .list-item { padding: 9px 0; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; gap: 8px; }
-    .list-item:last-child { border-bottom: none; }
-    .news-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .news-item:last-child { border-bottom: none; }
-    .news-item a { color: #86efac; text-decoration: none; font-weight: 600; }
+    .preview-img { max-width: 100%; max-height: 220px; border-radius: 12px; margin-top: 8px; display: none; }
+    .item { padding: 9px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
+    .item:last-child { border-bottom: none; }
+    .item a { color: var(--red); text-decoration: none; font-weight: 700; }
     nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
-      background: var(--glass-2); backdrop-filter: blur(12px); border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(6, 1fr); padding: 5px 3px; gap: 2px;
+      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 4px; gap: 3px;
     }
     nav button {
       margin: 0; padding: 8px 2px; background: transparent; color: var(--muted);
-      font-size: 10.5px; font-weight: 700; border-radius: 9px;
+      font-size: 11px; font-weight: 700; border-radius: 12px;
     }
-    nav button.active { background: rgba(218, 41, 28, 0.35); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35); }
+    nav button.active { background: var(--red); color: #ffffff; }
   </style>
 </head>
 <body>
   <header>
-    <div class="creator-badge">
-      <div class="creator-avatar" id="header-avatar">A</div>
+    <div class="creator-wrap">
+      <div class="avatar" id="header-avatar">A</div>
       <div>
         <h1>Schweiz Begleiter</h1>
-        <small id="creator-label">Creator: Ahmadpour · Canton: Unset</small>
+        <small id="creator-label">Creator: Ahmadpour · Canton: Obwalden</small>
       </div>
     </div>
-    <button class="secondary" id="btn-share-profile" style="width:auto;margin:0;padding:7px 10px;font-size:12px;" type="button">Profile Link</button>
+    <button class="pill-btn" id="btn-share-profile" type="button">Share</button>
   </header>
 
   <main>
-    <div class="card">
-      <div class="stories" id="stories-bar"></div>
-    </div>
-
-    <!-- Translator (Text + Image OCR + Voice) -->
-    <section id="tab-translate" class="panel active">
+    <section id="tab-translate" class="panel">
       <div class="card">
-        <h3>Universal Translator (Text, Photo & Voice)</h3>
-        <div class="row">
-          <select id="tr-source">
-            <option value="auto">Source: Auto-Detect</option>
-          </select>
-          <select id="tr-target"></select>
-          <input id="tr-custom-lang" placeholder="Custom language (optional, e.g. Swiss German)" />
+        <div class="panel-head">
+          <h3>Universal Translator</h3>
+          <button class="close-panel" type="button">✕ Close</button>
         </div>
-        <textarea id="tr-input" rows="4" placeholder="Type text, upload an image, or record voice..."></textarea>
         <div class="row">
-          <button id="tr-btn" type="button">Translate Text</button>
-          <button class="secondary" id="tr-voice-btn" type="button">Record Voice</button>
-          <button class="secondary" id="tr-speak-btn" type="button">Listen Output</button>
+          <select id="tr-source"><option value="auto">Auto-Detect</option></select>
+          <select id="tr-target"></select>
+          <input id="tr-custom-lang" placeholder="Custom language (optional)" />
+        </div>
+        <textarea id="tr-input" rows="4" placeholder="Write text or use voice..."></textarea>
+        <div class="row">
+          <button id="tr-btn" type="button">Translate</button>
+          <button class="ghost" id="tr-voice-btn" type="button">Voice</button>
+          <button class="ghost" id="tr-speak-btn" type="button">Listen</button>
         </div>
         <div id="tr-out" class="out">Ready.</div>
       </div>
 
       <div class="card">
-        <h3>Photo Translator (OCR + AI)</h3>
+        <h3>Photo OCR & Translate</h3>
         <input type="file" id="tr-image-file" accept="image/*" capture="environment" />
-        <img id="tr-image-preview" class="preview-img" alt="Uploaded preview" />
+        <img id="tr-image-preview" class="preview-img" alt="Preview" />
         <div class="row">
-          <button id="tr-image-btn" type="button">Extract & Translate Photo</button>
-          <button class="secondary" id="tr-image-ai-btn" type="button">Send Photo Directly to AI</button>
+          <button id="tr-image-btn" type="button">Extract & Translate</button>
+          <button class="ghost" id="tr-image-ai-btn" type="button">Direct AI Photo</button>
         </div>
         <div id="tr-ocr-out" class="out">Extracted text & translation will appear here.</div>
       </div>
     </section>
 
-    <!-- News -->
     <section id="tab-news" class="panel">
       <div class="card">
-        <h3>Live Switzerland News</h3>
-        <button class="secondary" id="news-reload" type="button">Refresh News</button>
+        <div class="panel-head">
+          <h3>Switzerland News</h3>
+          <button class="close-panel" type="button">✕ Close</button>
+        </div>
+        <button class="ghost" id="news-reload" type="button">Refresh</button>
         <div id="news-list" class="out">Loading news...</div>
       </div>
     </section>
 
-    <!-- AI Assistant (Text + Image + Audio + Group Chat) -->
     <section id="tab-ai" class="panel">
       <div class="card">
-        <h3>AI Assistant (Text, Image & Audio)</h3>
-        <textarea id="ai-input" rows="3" placeholder="Ask anything about permits, work, taxes, language, or group chat..."></textarea>
+        <div class="panel-head">
+          <h3>AI Assistant</h3>
+          <button class="close-panel" type="button">✕ Close</button>
+        </div>
+        <textarea id="ai-input" rows="3" placeholder="Ask about permits, cantons, work, or German..."></textarea>
         <div class="row">
           <input type="file" id="ai-image-file" accept="image/*" />
           <input type="file" id="ai-audio-file" accept="audio/*" />
         </div>
         <div class="row">
           <button id="ai-btn" type="button">Ask AI</button>
-          <button class="secondary" id="ai-voice-btn" type="button">Voice Prompt</button>
-          <button class="secondary" id="ai-speak-btn" type="button">Speak Reply</button>
-          <button class="secondary" id="group-send-btn" type="button">Post to Group</button>
+          <button class="ghost" id="ai-voice-btn" type="button">Voice</button>
+          <button class="ghost" id="ai-speak-btn" type="button">Speak</button>
+          <button class="ghost" id="group-send-btn" type="button">Post to Group</button>
         </div>
         <div id="ai-out" class="out">AI response will appear here.</div>
+      </div>
 
-        <div class="card" style="margin-top:12px;">
-          <h3>Contacts & Group Chat</h3>
-          <div class="row">
-            <input id="contact-name" placeholder="Contact name" />
-            <input id="contact-canton" placeholder="Canton" />
-            <button class="secondary" id="contact-add" type="button">Add Contact</button>
-          </div>
-          <div id="contacts-list" class="out">No contacts yet.</div>
-          <div id="group-feed" class="out">Group messages appear here.</div>
+      <div class="card">
+        <h3>Contacts & Group</h3>
+        <div class="row">
+          <input id="contact-name" placeholder="Contact name" />
+          <input id="contact-canton" placeholder="Canton" />
+          <button class="ghost" id="contact-add" type="button">Add</button>
         </div>
+        <div id="contacts-list" class="out">No contacts yet.</div>
+        <div id="group-feed" class="out">No group messages yet.</div>
       </div>
     </section>
 
-    <!-- Merger -->
     <section id="tab-merge" class="panel">
       <div class="card">
-        <h3>Text Merger & Summarizer</h3>
-        <textarea id="merge-a" rows="3" placeholder="First text or note..."></textarea>
-        <textarea id="merge-b" rows="3" placeholder="Second text or note..."></textarea>
+        <div class="panel-head">
+          <h3>Text Merger</h3>
+          <button class="close-panel" type="button">✕ Close</button>
+        </div>
+        <textarea id="merge-a" rows="3" placeholder="First text..."></textarea>
+        <textarea id="merge-b" rows="3" placeholder="Second text..."></textarea>
         <button id="merge-btn" type="button">Merge & Clean</button>
         <div id="merge-out" class="out">Merged output will appear here.</div>
       </div>
     </section>
 
-    <!-- Learn -->
     <section id="tab-learn" class="panel">
       <div class="card">
-        <h3>Language Learning & Video Library</h3>
+        <div class="panel-head">
+          <h3>Learning Links</h3>
+          <button class="close-panel" type="button">✕ Close</button>
+        </div>
         <div class="row">
-          <input id="video-title" placeholder="Video title (e.g. German A2 Verbs)" />
-          <input id="video-url" placeholder="Video URL (https://...)" />
-          <button class="secondary" id="video-add" type="button">Add Video</button>
+          <input id="video-title" placeholder="Title" />
+          <input id="video-url" placeholder="https://..." />
+          <button class="ghost" id="video-add" type="button">Add</button>
         </div>
         <div id="videos-list" class="out"></div>
       </div>
     </section>
 
-    <!-- Settings -->
     <section id="tab-settings" class="panel">
       <div class="card">
-        <h3>Profile, Creator & Cantons</h3>
+        <div class="panel-head">
+          <h3>Profile & Canton</h3>
+          <button class="close-panel" type="button">✕ Close</button>
+        </div>
         <div class="row">
           <input id="p-creator" placeholder="Creator name" />
           <input id="p-name" placeholder="Your name" />
@@ -246,46 +242,44 @@
         <div class="row">
           <select id="canton-select">
             <option value="">Select canton...</option>
+            <option value="Obwalden">Obwalden</option>
             <option value="St. Gallen">St. Gallen</option>
-            <option value="Obwalden">Obwalden (Sarnen / Sachseln)</option>
             <option value="Zürich">Zürich</option>
             <option value="Bern">Bern</option>
             <option value="Luzern">Luzern</option>
             <option value="Basel-Stadt">Basel-Stadt</option>
             <option value="Genève">Genève</option>
-            <option value="Ticino">Ticino</option>
-            <option value="Valais">Valais</option>
           </select>
-          <input id="p-canton-custom" placeholder="Or type any canton" />
+          <input id="p-canton-custom" placeholder="Or type canton" />
         </div>
         <select id="p-level">
-          <option value="A1">Language Level: A1</option>
-          <option value="A2">Language Level: A2</option>
-          <option value="B1">Language Level: B1</option>
-          <option value="B2">Language Level: B2</option>
+          <option value="A1">A1</option>
+          <option value="A2">A2</option>
+          <option value="B1">B1</option>
+          <option value="B2">B2</option>
         </select>
-        <label style="display:block;margin-top:10px;font-size:13px;color:var(--muted);">
-          Creator / Profile Photo (saved locally):
+        <label style="display:block;margin-top:10px;font-size:12.5px;color:var(--muted);">
+          Local override photo (public photo is /creator.jpg in GitHub):
         </label>
         <input type="file" id="p-photo" accept="image/*" />
         <div class="row">
-          <button id="p-save" type="button">Save Profile & Canton</button>
-          <button class="secondary" id="canton-ai-btn" type="button">Canton Info from AI</button>
+          <button id="p-save" type="button">Save</button>
+          <button class="ghost" id="canton-ai-btn" type="button">Canton Info (AI)</button>
         </div>
-        <div id="canton-info" class="out">Choose or enter a canton to view details.</div>
+        <div id="canton-info" class="out">Select a canton to see details.</div>
+      </div>
 
-        <div class="card" style="margin-top:12px;">
-          <h3>New Story</h3>
-          <input id="story-text" placeholder="Short story update..." />
-          <button class="secondary" id="story-add" type="button">Publish Story</button>
-        </div>
+      <div class="card">
+        <h3>New Story</h3>
+        <input id="story-text" placeholder="Short update..." />
+        <button class="ghost" id="story-add" type="button">Publish</button>
       </div>
     </section>
   </main>
 
   <nav>
     <button data-tab="settings" type="button">Settings</button>
-    <button data-tab="translate" class="active" type="button">Translator</button>
+    <button data-tab="translate" type="button">Translator</button>
     <button data-tab="news" type="button">News</button>
     <button data-tab="ai" type="button">AI</button>
     <button data-tab="merge" type="button">Merger</button>
@@ -294,90 +288,52 @@
 
   <script>
     const LANGUAGES = [
-      ["en", "English"], ["de", "German (Hochdeutsch)"], ["gsw", "Swiss German"],
-      ["fa", "Persian (Farsi)"], ["fr", "French"], ["it", "Italian"], ["rm", "Romansh"],
-      ["ar", "Arabic"], ["tr", "Turkish"], ["es", "Spanish"], ["pt", "Portuguese"],
-      ["ru", "Russian"], ["uk", "Ukrainian"], ["zh", "Chinese (Simplified)"], ["ja", "Japanese"],
-      ["ko", "Korean"], ["hi", "Hindi"], ["ur", "Urdu"], ["nl", "Dutch"], ["sv", "Swedish"],
-      ["no", "Norwegian"], ["da", "Danish"], ["fi", "Finnish"], ["pl", "Polish"], ["cs", "Czech"],
-      ["el", "Greek"], ["he", "Hebrew"], ["th", "Thai"], ["vi", "Vietnamese"], ["id", "Indonesian"],
-      ["ms", "Malay"], ["ku", "Kurdish"], ["ps", "Pashto"], ["sq", "Albanian"], ["sr", "Serbian"],
-      ["hr", "Croatian"], ["bg", "Bulgarian"], ["ro", "Romanian"], ["hu", "Hungarian"]
+      ["en", "English"], ["de", "German"], ["gsw", "Swiss German"], ["fa", "Persian"],
+      ["fr", "French"], ["it", "Italian"], ["ar", "Arabic"], ["tr", "Turkish"],
+      ["es", "Spanish"], ["pt", "Portuguese"], ["ru", "Russian"], ["uk", "Ukrainian"],
+      ["zh", "Chinese"], ["ja", "Japanese"], ["ko", "Korean"], ["hi", "Hindi"],
+      ["ur", "Urdu"], ["nl", "Dutch"], ["sv", "Swedish"], ["pl", "Polish"], ["ku", "Kurdish"]
     ];
-
     const CANTON_FACTS = {
-      "St. Gallen": "Eastern Switzerland; German-speaking, strong commerce and education hub.",
-      "Obwalden": "Central Switzerland (capital Sarnen, includes Sachseln); alpine nature and quiet living.",
-      "Zürich": "Largest economic, financial, and transport hub in Switzerland.",
-      "Bern": "Federal seat of government; bilingual (German and French).",
-      "Luzern": "Lake Lucerne region; tourism, services, and central transit.",
-      "Basel-Stadt": "Pharma and cultural hub on the German and French borders.",
-      "Genève": "International diplomacy hub in French-speaking Switzerland.",
-      "Ticino": "Southern Italian-speaking canton with Mediterranean climate.",
-      "Valais": "Alpine canton known for peaks, wine, and bilingual French/German areas."
+      "Obwalden": "Central Switzerland (Sarnen / Sachseln); calm alpine canton.",
+      "St. Gallen": "Eastern Switzerland; German-speaking trade & education hub.",
+      "Zürich": "Largest economic and transport hub in Switzerland.",
+      "Bern": "Federal seat; bilingual German & French.",
+      "Luzern": "Lake Lucerne region; tourism and transit.",
+      "Basel-Stadt": "Pharma and cultural border canton.",
+      "Genève": "International diplomacy hub in French-speaking Switzerland."
     };
 
     document.addEventListener("DOMContentLoaded", () => {
       const srcSel = document.getElementById("tr-source");
       const tgtSel = document.getElementById("tr-target");
-      LANGUAGES.forEach(([code, label]) => {
-        srcSel.add(new Option(label, code));
-        tgtSel.add(new Option(label, code));
-      });
+      LANGUAGES.forEach(([c, l]) => { srcSel.add(new Option(l, c)); tgtSel.add(new Option(l, c)); });
       tgtSel.value = "en";
 
-      const navButtons = [...document.querySelectorAll("nav button")];
+      const navBtns = [...document.querySelectorAll("nav button")];
       const panels = [...document.querySelectorAll(".panel")];
-      function switchTab(tab) {
-        navButtons.forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
-        panels.forEach(p => p.classList.toggle("active", p.id === "tab-" + tab));
-      }
-      navButtons.forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
 
-      function loadJSON(key, fallback) {
-        try { return JSON.parse(localStorage.getItem(key) || JSON.stringify(fallback)); }
-        catch { return fallback; }
+      function closeAllTabs() {
+        panels.forEach(p => p.classList.remove("active"));
+        navBtns.forEach(x => x.classList.remove("active"));
       }
-      function saveJSON(key, val) { localStorage.setItem(key, JSON.stringify(val)); }
-
-      function fileToDataURL(file) {
-        return new Promise((resolve, reject) => {
-          const reader = new FileReader();
-          reader.onload = () => resolve(reader.result);
-          reader.onerror = reject;
-          reader.readAsDataURL(file);
-        });
-      }
-
-      function speakText(text, lang = "en-US") {
-        if (!("speechSynthesis" in window) || !text) return;
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.lang = lang;
-        window.speechSynthesis.speak(u);
-      }
-
-      function startVoiceInput(onResult, statusEl) {
-        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (!SR) {
-          alert("Speech recognition is not supported in this browser.");
-          return;
+      function openTab(tabName) {
+        const target = document.getElementById("tab-" + tabName);
+        const alreadyOpen = target?.classList.contains("active");
+        closeAllTabs();
+        if (!alreadyOpen && target) {
+          target.classList.add("active");
+          navBtns.find(b => b.dataset.tab === tabName)?.classList.add("active");
         }
-        const rec = new SR();
-        rec.interimResults = false;
-        rec.maxAlternatives = 1;
-        if (statusEl) statusEl.textContent = "Listening...";
-        rec.onresult = (e) => {
-          const transcript = e.results?.[0]?.[0]?.transcript || "";
-          onResult(transcript);
-        };
-        rec.onerror = (e) => {
-          if (statusEl) statusEl.textContent = "Voice error: " + e.error;
-        };
-        rec.start();
       }
 
-      // Profile & Canton
+      navBtns.forEach(b => b.addEventListener("click", () => openTab(b.dataset.tab)));
+      document.querySelectorAll(".close-panel").forEach(btn => btn.addEventListener("click", closeAllTabs));
+
+      const loadJSON = (k, f) => { try { return JSON.parse(localStorage.getItem(k) || JSON.stringify(f)); } catch { return f; } };
+      const saveJSON = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+      const toDataURL = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(f); });
+
       const pCreator = document.getElementById("p-creator");
       const pName = document.getElementById("p-name");
       const cSelect = document.getElementById("canton-select");
@@ -388,96 +344,51 @@
       const cantonInfo = document.getElementById("canton-info");
 
       function renderProfile() {
-        const prof = loadJSON("sb_profile_en_v1", {
-          creator: "Ahmadpour",
-          name: "",
-          canton: "Obwalden",
-          level: "A2",
-          photo: ""
-        });
+        const prof = loadJSON("sb_profile_v4", { creator: "Ahmadpour", name: "", canton: "Obwalden", level: "A2", photo: "" });
         pCreator.value = prof.creator || "Ahmadpour";
         pName.value = prof.name || "";
         pLevel.value = prof.level || "A2";
-        if (CANTON_FACTS[prof.canton]) {
-          cSelect.value = prof.canton;
-          cCustom.value = "";
-        } else {
-          cSelect.value = "";
-          cCustom.value = prof.canton || "";
-        }
+        if (CANTON_FACTS[prof.canton]) { cSelect.value = prof.canton; cCustom.value = ""; }
+        else { cSelect.value = ""; cCustom.value = prof.canton || ""; }
         creatorLabel.textContent = `Creator: ${prof.creator || "Ahmadpour"} · Canton: ${prof.canton || "Unset"}`;
-        headerAvatar.innerHTML = prof.photo
-          ? `<img src="${prof.photo}" alt="Creator" />`
-          : (prof.creator || "A").slice(0, 1).toUpperCase();
-        cantonInfo.textContent = CANTON_FACTS[prof.canton] || (prof.canton ? `Saved canton: ${prof.canton}` : "Select or enter a canton.");
+        const src = prof.photo || "/creator.jpg";
+        headerAvatar.innerHTML = `<img src="${src}" alt="Creator" onerror="this.parentElement.textContent='A';" />`;
+        cantonInfo.textContent = CANTON_FACTS[prof.canton] || (prof.canton ? `Canton: ${prof.canton}` : "Select a canton.");
       }
 
-      document.getElementById("p-photo").addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        const prof = loadJSON("sb_profile_en_v1", { creator: "Ahmadpour", canton: "Obwalden", level: "A2" });
-        prof.photo = await fileToDataURL(file);
-        saveJSON("sb_profile_en_v1", prof);
+      document.getElementById("p-photo").addEventListener("change", async e => {
+        const f = e.target.files?.[0]; if (!f) return;
+        const prof = loadJSON("sb_profile_v4", { creator: "Ahmadpour", canton: "Obwalden", level: "A2" });
+        prof.photo = await toDataURL(f);
+        saveJSON("sb_profile_v4", prof);
         renderProfile();
       });
 
       document.getElementById("p-save").addEventListener("click", () => {
-        const prev = loadJSON("sb_profile_en_v1", {});
+        const prev = loadJSON("sb_profile_v4", {});
         const canton = (cCustom.value || cSelect.value || "").trim();
-        const prof = {
-          ...prev,
-          creator: (pCreator.value || "Ahmadpour").trim(),
-          name: pName.value.trim(),
-          canton,
-          level: pLevel.value
-        };
-        saveJSON("sb_profile_en_v1", prof);
+        saveJSON("sb_profile_v4", { ...prev, creator: (pCreator.value || "Ahmadpour").trim(), name: pName.value.trim(), canton, level: pLevel.value });
         renderProfile();
-        cantonInfo.textContent = "Profile saved. " + (CANTON_FACTS[canton] || "");
       });
 
       document.getElementById("btn-share-profile").addEventListener("click", async () => {
-        const prof = loadJSON("sb_profile_en_v1", { creator: "Ahmadpour", canton: "" });
-        const url = `${location.origin}${location.pathname}?creator=${encodeURIComponent(prof.creator || "Ahmadpour")}&canton=${encodeURIComponent(prof.canton || "")}`;
-        try { await navigator.clipboard.writeText(url); alert("Profile link copied:\n" + url); }
-        catch { prompt("Profile link:", url); }
+        const prof = loadJSON("sb_profile_v4", { creator: "Ahmadpour", canton: "Obwalden" });
+        const url = `${location.origin}${location.pathname}?creator=${encodeURIComponent(prof.creator)}&canton=${encodeURIComponent(prof.canton)}`;
+        try { await navigator.clipboard.writeText(url); alert("Copied:\n" + url); } catch { prompt("Link:", url); }
       });
 
-      // Stories
-      function renderStories() {
-        const bar = document.getElementById("stories-bar");
-        const stories = loadJSON("sb_stories_en", [
-          { title: "Ahmadpour", text: "Welcome to Schweiz Begleiter!" },
-          { title: "Cantons", text: "Pick your canton in Settings." },
-          { title: "All Langs", text: "Text, photo OCR & voice translation ready." }
-        ]);
-        bar.innerHTML = stories.map((s, i) => `
-          <div class="story" data-i="${i}">
-            <div class="story-ring"><span>${(s.title || "S").slice(0, 2).toUpperCase()}</span></div>
-            <small>${s.title}</small>
-          </div>
-        `).join("");
-        bar.querySelectorAll(".story").forEach(el => {
-          el.addEventListener("click", () => {
-            const s = stories[Number(el.dataset.i)];
-            if (s) alert(`${s.title}:\n${s.text}`);
-          });
-        });
-      }
       document.getElementById("story-add").addEventListener("click", () => {
-        const text = document.getElementById("story-text").value.trim();
-        if (!text) return;
-        const prof = loadJSON("sb_profile_en_v1", { creator: "Ahmadpour" });
-        const stories = loadJSON("sb_stories_en", []);
+        const text = document.getElementById("story-text").value.trim(); if (!text) return;
+        const prof = loadJSON("sb_profile_v4", { creator: "Ahmadpour" });
+        const stories = loadJSON("sb_stories_v4", []);
         stories.unshift({ title: prof.name || prof.creator || "Me", text });
-        saveJSON("sb_stories_en", stories.slice(0, 12));
+        saveJSON("sb_stories_v4", stories.slice(0, 12));
         document.getElementById("story-text").value = "";
-        renderStories();
+        alert("Story saved.");
       });
 
-      // AI call
       async function callAI(payload, outEl) {
-        outEl.textContent = "Sending request...";
+        outEl.textContent = "Working...";
         try {
           const r = await fetch("/api/ai", {
             method: "POST",
@@ -485,221 +396,130 @@
             body: JSON.stringify(payload)
           });
           const raw = await r.text();
-          let d;
-          try { d = JSON.parse(raw); }
-          catch { outEl.textContent = "Non-JSON response: " + raw.slice(0, 160); return ""; }
-          const reply = d.text || d.reply || d.error || "No response.";
-          outEl.textContent = reply;
-          return reply;
-        } catch (e) {
-          outEl.textContent = "Error: " + e.message;
-          return "";
-        }
+          let d; try { d = JSON.parse(raw); } catch { outEl.textContent = "Server error: " + raw.slice(0, 140); return ""; }
+          const txt = d.translation || d.text || d.reply || d.error || "No response.";
+          outEl.textContent = txt;
+          return txt;
+        } catch (e) { outEl.textContent = "Network error: " + e.message; return ""; }
       }
 
-      function getTargetLang() {
-        return (document.getElementById("tr-custom-lang").value || tgtSel.value || "en").trim();
-      }
+      const targetLang = () => (document.getElementById("tr-custom-lang").value || tgtSel.value || "en").trim();
+      const speak = (t, l = "en-US") => { if ("speechSynthesis" in window && t) { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t); u.lang = l; speechSynthesis.speak(u); } };
+      const voice = (cb, outEl) => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) { alert("Voice input not supported here."); return; }
+        const rec = new SR();
+        outEl.textContent = "Listening...";
+        rec.onresult = e => cb(e.results?.[0]?.[0]?.transcript || "");
+        rec.onerror = e => { outEl.textContent = "Voice error: " + e.error; };
+        rec.start();
+      };
 
-      // Translator actions
       document.getElementById("tr-btn").addEventListener("click", () => {
-        const sourceLang = srcSel.value;
-        const targetLang = getTargetLang();
-        const text = document.getElementById("tr-input").value.trim();
-        if (!text) return;
-        callAI({
-          mode: "translate",
-          sourceLang,
-          targetLang,
-          text: `Translate from ${sourceLang} to ${targetLang}:\n${text}`
-        }, document.getElementById("tr-out"));
+        const text = document.getElementById("tr-input").value.trim(); if (!text) return;
+        callAI({ mode: "translate", sourceLang: srcSel.value, targetLang: targetLang(), text }, document.getElementById("tr-out"));
       });
-
       document.getElementById("tr-voice-btn").addEventListener("click", () => {
-        const outEl = document.getElementById("tr-out");
-        startVoiceInput((transcript) => {
-          document.getElementById("tr-input").value = transcript;
-          callAI({
-            mode: "translate",
-            sourceLang: srcSel.value,
-            targetLang: getTargetLang(),
-            text: `Translate to ${getTargetLang()}:\n${transcript}`
-          }, outEl);
-        }, outEl);
+        const out = document.getElementById("tr-out");
+        voice(t => { document.getElementById("tr-input").value = t; callAI({ mode: "translate", sourceLang: srcSel.value, targetLang: targetLang(), text: t }, out); }, out);
       });
+      document.getElementById("tr-speak-btn").addEventListener("click", () => speak(document.getElementById("tr-out").textContent, tgtSel.value));
 
-      document.getElementById("tr-speak-btn").addEventListener("click", () => {
-        speakText(document.getElementById("tr-out").textContent, tgtSel.value || "en-US");
-      });
-
-      // Photo OCR + Translate
-      const trImgInput = document.getElementById("tr-image-file");
-      const trImgPreview = document.getElementById("tr-image-preview");
-      trImgInput.addEventListener("change", async (e) => {
-        const file = e.target.files?.[0];
-        if (!file) return;
-        trImgPreview.src = await fileToDataURL(file);
-        trImgPreview.style.display = "block";
-      });
-
+      const imgIn = document.getElementById("tr-image-file");
+      const imgPrev = document.getElementById("tr-image-preview");
+      imgIn.addEventListener("change", async e => { const f = e.target.files?.[0]; if (!f) return; imgPrev.src = await toDataURL(f); imgPrev.style.display = "block"; });
       document.getElementById("tr-image-btn").addEventListener("click", async () => {
-        const file = trImgInput.files?.[0];
-        const outEl = document.getElementById("tr-ocr-out");
-        if (!file) { outEl.textContent = "Please choose an image first."; return; }
-        outEl.textContent = "Running OCR on image...";
+        const f = imgIn.files?.[0]; const out = document.getElementById("tr-ocr-out");
+        if (!f) { out.textContent = "Choose an image first."; return; }
+        out.textContent = "Reading text...";
         try {
-          const { data } = await Tesseract.recognize(file, "eng+deu+fra+ita+fas+ara");
+          const { data } = await Tesseract.recognize(f, "eng+deu+fra+ita+fas+ara");
           const extracted = (data.text || "").trim();
-          if (!extracted) { outEl.textContent = "No text detected in image."; return; }
-          const targetLang = getTargetLang();
-          outEl.textContent = `Detected:\n${extracted}\n\nTranslating to ${targetLang}...`;
-          const translated = await callAI({
-            mode: "translate",
-            targetLang,
-            text: `Translate accurately to ${targetLang}:\n${extracted}`
-          }, document.createElement("div"));
-          outEl.textContent = `Detected:\n${extracted}\n\nTranslation (${targetLang}):\n${translated}`;
-        } catch (e) {
-          outEl.textContent = "OCR error: " + e.message;
-        }
+          if (!extracted) { out.textContent = "No text found."; return; }
+          const tr = await callAI({ mode: "translate", targetLang: targetLang(), text: extracted }, document.createElement("div"));
+          out.textContent = `Detected:\n${extracted}\n\nTranslation:\n${tr}`;
+        } catch (e) { out.textContent = "OCR error: " + e.message; }
       });
-
       document.getElementById("tr-image-ai-btn").addEventListener("click", async () => {
-        const file = trImgInput.files?.[0];
-        const outEl = document.getElementById("tr-ocr-out");
-        if (!file) { outEl.textContent = "Please choose an image first."; return; }
-        const dataUrl = await fileToDataURL(file);
-        callAI({
-          mode: "image_translate",
-          targetLang: getTargetLang(),
-          imageBase64: dataUrl,
-          text: `Read and translate all text in this image into ${getTargetLang()}.`
-        }, outEl);
+        const f = imgIn.files?.[0]; const out = document.getElementById("tr-ocr-out");
+        if (!f) { out.textContent = "Choose an image first."; return; }
+        callAI({ mode: "image_translate", targetLang: targetLang(), imageBase64: await toDataURL(f), text: `Translate all text in this image into ${targetLang()}.` }, out);
       });
 
-      // AI Assistant actions
       document.getElementById("ai-btn").addEventListener("click", async () => {
-        const prof = loadJSON("sb_profile_en_v1", {});
+        const prof = loadJSON("sb_profile_v4", {});
         const text = document.getElementById("ai-input").value.trim();
-        const imgFile = document.getElementById("ai-image-file").files?.[0];
-        const audFile = document.getElementById("ai-audio-file").files?.[0];
+        const img = document.getElementById("ai-image-file").files?.[0];
+        const aud = document.getElementById("ai-audio-file").files?.[0];
         const payload = { mode: "chat", profile: prof, text };
-        if (imgFile) payload.imageBase64 = await fileToDataURL(imgFile);
-        if (audFile) payload.audioBase64 = await fileToDataURL(audFile);
+        if (img) payload.imageBase64 = await toDataURL(img);
+        if (aud) payload.audioBase64 = await toDataURL(aud);
         callAI(payload, document.getElementById("ai-out"));
       });
-
       document.getElementById("ai-voice-btn").addEventListener("click", () => {
-        const outEl = document.getElementById("ai-out");
-        startVoiceInput((transcript) => {
-          document.getElementById("ai-input").value = transcript;
-          const prof = loadJSON("sb_profile_en_v1", {});
-          callAI({ mode: "chat", profile: prof, text: transcript }, outEl);
-        }, outEl);
+        const out = document.getElementById("ai-out");
+        voice(t => { document.getElementById("ai-input").value = t; callAI({ mode: "chat", profile: loadJSON("sb_profile_v4", {}), text: t }, out); }, out);
       });
-
-      document.getElementById("ai-speak-btn").addEventListener("click", () => {
-        speakText(document.getElementById("ai-out").textContent, "en-US");
-      });
-
+      document.getElementById("ai-speak-btn").addEventListener("click", () => speak(document.getElementById("ai-out").textContent));
       document.getElementById("canton-ai-btn").addEventListener("click", () => {
-        const prof = loadJSON("sb_profile_en_v1", {});
-        const canton = (cCustom.value || cSelect.value || prof.canton || "Switzerland").trim();
-        callAI({
-          mode: "chat",
-          text: `Give concise, practical facts about Canton ${canton} in Switzerland (languages, permits, daily life, work).`
-        }, cantonInfo);
+        const k = (cCustom.value || cSelect.value || "Obwalden").trim();
+        callAI({ mode: "chat", text: `Short practical facts about Canton ${k} in Switzerland.` }, cantonInfo);
       });
-
       document.getElementById("merge-btn").addEventListener("click", () => {
-        const a = document.getElementById("merge-a").value;
-        const b = document.getElementById("merge-b").value;
-        callAI({ mode: "merge", text: `Merge and clean these two notes:\n\n1) ${a}\n\n2) ${b}` }, document.getElementById("merge-out"));
+        callAI({ mode: "merge", text: `Merge and clean:\n${document.getElementById("merge-a").value}\n\n${document.getElementById("merge-b").value}` }, document.getElementById("merge-out"));
       });
 
-      // Contacts & Group
       function renderContacts() {
-        const list = loadJSON("sb_contacts_en", []);
-        const box = document.getElementById("contacts-list");
-        box.innerHTML = list.length
-          ? list.map(c => `<div class="list-item"><span>${c.name}</span><small>${c.canton || "-"}</small></div>`).join("")
-          : "No contacts yet.";
+        const list = loadJSON("sb_contacts_v4", []);
+        document.getElementById("contacts-list").innerHTML = list.length ? list.map(c => `<div class="item"><span>${c.name}</span><small>${c.canton || "-"}</small></div>`).join("") : "No contacts yet.";
       }
       document.getElementById("contact-add").addEventListener("click", () => {
-        const name = document.getElementById("contact-name").value.trim();
-        const canton = document.getElementById("contact-canton").value.trim();
-        if (!name) return;
-        const list = loadJSON("sb_contacts_en", []);
-        list.push({ name, canton });
-        saveJSON("sb_contacts_en", list);
-        document.getElementById("contact-name").value = "";
-        document.getElementById("contact-canton").value = "";
+        const name = document.getElementById("contact-name").value.trim(); if (!name) return;
+        const list = loadJSON("sb_contacts_v4", []);
+        list.push({ name, canton: document.getElementById("contact-canton").value.trim() });
+        saveJSON("sb_contacts_v4", list);
+        document.getElementById("contact-name").value = ""; document.getElementById("contact-canton").value = "";
         renderContacts();
       });
 
       function renderGroup() {
-        const msgs = loadJSON("sb_group_en", []);
-        const box = document.getElementById("group-feed");
-        box.innerHTML = msgs.length
-          ? msgs.map(m => `<div class="list-item"><span><b>${m.sender}:</b> ${m.text}</span></div>`).join("")
-          : "Group messages appear here.";
+        const msgs = loadJSON("sb_group_v4", []);
+        document.getElementById("group-feed").innerHTML = msgs.length ? msgs.map(m => `<div class="item"><span><b>${m.sender}:</b> ${m.text}</span></div>`).join("") : "No group messages yet.";
       }
       document.getElementById("group-send-btn").addEventListener("click", () => {
-        const text = document.getElementById("ai-input").value.trim();
-        if (!text) return;
-        const prof = loadJSON("sb_profile_en_v1", { name: "Member" });
-        const msgs = loadJSON("sb_group_en", []);
+        const text = document.getElementById("ai-input").value.trim(); if (!text) return;
+        const prof = loadJSON("sb_profile_v4", { name: "Member" });
+        const msgs = loadJSON("sb_group_v4", []);
         msgs.unshift({ sender: prof.name || "Member", text });
-        saveJSON("sb_group_en", msgs.slice(0, 30));
+        saveJSON("sb_group_v4", msgs.slice(0, 30));
         document.getElementById("ai-input").value = "";
         renderGroup();
       });
 
-      // Videos
       function renderVideos() {
-        const vids = loadJSON("sb_videos_en", [
-          { title: "DW Learn German (A1–B2)", url: "https://learngerman.dw.com" }
-        ]);
-        document.getElementById("videos-list").innerHTML = vids.map(v =>
-          `<div class="news-item"><a href="${v.url}" target="_blank" rel="noopener">${v.title}</a></div>`
-        ).join("");
+        const vids = loadJSON("sb_videos_v4", [{ title: "DW Learn German", url: "https://learngerman.dw.com" }]);
+        document.getElementById("videos-list").innerHTML = vids.map(v => `<div class="item"><a href="${v.url}" target="_blank" rel="noopener">${v.title}</a></div>`).join("");
       }
       document.getElementById("video-add").addEventListener("click", () => {
         const title = document.getElementById("video-title").value.trim();
         const url = document.getElementById("video-url").value.trim();
         if (!title || !url) return;
-        const vids = loadJSON("sb_videos_en", []);
-        vids.unshift({ title, url });
-        saveJSON("sb_videos_en", vids);
-        document.getElementById("video-title").value = "";
-        document.getElementById("video-url").value = "";
+        const vids = loadJSON("sb_videos_v4", []); vids.unshift({ title, url }); saveJSON("sb_videos_v4", vids);
+        document.getElementById("video-title").value = ""; document.getElementById("video-url").value = "";
         renderVideos();
       });
 
-      // News
       async function loadNews() {
         const box = document.getElementById("news-list");
-        box.textContent = "Loading news...";
         try {
-          const r = await fetch("/api/news");
-          const d = await r.json();
+          const r = await fetch("/api/news"); const d = await r.json();
           const items = d.items || d.articles || [];
-          if (!items.length) { box.textContent = "No news items."; return; }
-          box.innerHTML = items.slice(0, 8).map(i =>
-            `<div class="news-item"><a href="${i.link || "#"}" target="_blank" rel="noopener">${i.title || "Untitled"}</a></div>`
-          ).join("");
-        } catch (e) {
-          box.textContent = "News error: " + e.message;
-        }
+          box.innerHTML = items.length ? items.slice(0, 8).map(i => `<div class="item"><a href="${i.link || "#"}" target="_blank" rel="noopener">${i.title || "Untitled"}</a></div>`).join("") : "No news items.";
+        } catch (e) { box.textContent = "News error: " + e.message; }
       }
       document.getElementById("news-reload").addEventListener("click", loadNews);
 
-      renderProfile();
-      renderStories();
-      renderContacts();
-      renderGroup();
-      renderVideos();
-      loadNews();
+      renderProfile(); renderContacts(); renderGroup(); renderVideos(); loadNews();
     });
   </script>
 </body>
