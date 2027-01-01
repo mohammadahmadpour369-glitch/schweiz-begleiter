@@ -100,11 +100,28 @@
     .item { padding: 9px 0; border-bottom: 1px solid var(--line); display: flex; justify-content: space-between; gap: 8px; }
     .item:last-child { border-bottom: none; }
     .item a { color: var(--red); text-decoration: none; font-weight: 700; }
+    .chat-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+    .chat-tabs button { margin-top: 0; padding: 8px 10px; font-size: 12.5px; background: #f1f5f9; color: var(--ink); border: 1px solid var(--line); }
+    .chat-tabs button.active { background: var(--red); color: #ffffff; border-color: var(--red); }
+    .chat-list { list-style: none; margin: 10px 0 0; padding: 0; display: flex; gap: 6px; flex-wrap: wrap; }
+    .chat-list li {
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+      background: #f8fafc; font-size: 13px; cursor: pointer; font-weight: 600;
+    }
+    .chat-list li.selected { background: #fee2e2; border-color: var(--red); color: var(--red); }
+    .chat-room { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .chat-title { font-weight: 800; font-size: 14px; margin-bottom: 8px; }
+    .chat-messages {
+      background: #f8fafc; border: 1px solid var(--line); border-radius: 14px;
+      padding: 10px; min-height: 110px; max-height: 240px; overflow-y: auto;
+    }
+    .chat-msg { padding: 6px 8px; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .chat-msg:last-child { border-bottom: none; }
     nav {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 40;
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px);
       border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(6, 1fr); padding: 6px 4px; gap: 3px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); padding: 6px 4px; gap: 3px;
     }
     nav button {
       margin: 0; padding: 8px 2px; background: transparent; color: var(--muted);
@@ -201,6 +218,33 @@
       </div>
     </section>
 
+    <section id="tab-chat" class="panel">
+      <div class="card">
+        <div class="panel-head">
+          <h3>ارتباط (مخاطب، گروه، کانال)</h3>
+          <button class="close-panel" type="button">✕ Close</button>
+        </div>
+        <div class="chat-tabs">
+          <button type="button" data-chat-tab="contacts" class="active">مخاطب‌ها</button>
+          <button type="button" data-chat-tab="groups">گروه‌ها</button>
+          <button type="button" data-chat-tab="channels">کانال‌ها</button>
+        </div>
+        <div class="row">
+          <input id="chat-item-name" type="text" placeholder="نام مخاطب / گروه / کانال" />
+          <button id="chat-add-btn" type="button">افزودن</button>
+        </div>
+        <ul id="chat-list" class="chat-list"></ul>
+        <div class="chat-room">
+          <div id="chat-active-title" class="chat-title">یک مورد را انتخاب کنید</div>
+          <div id="chat-messages" class="chat-messages"></div>
+          <div class="row">
+            <input id="chat-input" type="text" placeholder="پیام بنویسید..." />
+            <button id="chat-send-btn" type="button">ارسال</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section id="tab-merge" class="panel">
       <div class="card">
         <div class="panel-head">
@@ -282,6 +326,7 @@
     <button data-tab="translate" type="button">Translator</button>
     <button data-tab="news" type="button">News</button>
     <button data-tab="ai" type="button">AI</button>
+    <button data-tab="chat" type="button">ارتباط</button>
     <button data-tab="merge" type="button">Merger</button>
     <button data-tab="learn" type="button">Learn</button>
   </nav>
@@ -496,6 +541,100 @@
         renderGroup();
       });
 
+      // Independent local social/chat module (contacts, groups, channels)
+      const SOCIAL_KEY = "sb_social_v1";
+      const socialState = (() => {
+        const parsed = loadJSON(SOCIAL_KEY, {});
+        return {
+          activeTab: parsed.activeTab || "contacts",
+          activeId: parsed.activeId || null,
+          items: {
+            contacts: parsed.items?.contacts || [],
+            groups: parsed.items?.groups || [],
+            channels: parsed.items?.channels || []
+          },
+          messages: parsed.messages || {}
+        };
+      })();
+      const saveSocial = () => saveJSON(SOCIAL_KEY, socialState);
+
+      const chatListEl = document.getElementById("chat-list");
+      const chatTitleEl = document.getElementById("chat-active-title");
+      const chatMsgsEl = document.getElementById("chat-messages");
+      const chatNameInput = document.getElementById("chat-item-name");
+      const chatAddBtn = document.getElementById("chat-add-btn");
+      const chatMsgInput = document.getElementById("chat-input");
+      const chatSendBtn = document.getElementById("chat-send-btn");
+
+      function renderChatMessages() {
+        const items = socialState.items[socialState.activeTab] || [];
+        const current = items.find(i => i.id === socialState.activeId);
+        chatTitleEl.textContent = current ? current.name : "یک مورد را انتخاب کنید";
+        chatMsgsEl.innerHTML = "";
+        if (!current) return;
+        (socialState.messages[current.id] || []).forEach(m => {
+          const div = document.createElement("div");
+          div.className = "chat-msg";
+          div.textContent = `${m.time} — ${m.text}`;
+          chatMsgsEl.appendChild(div);
+        });
+      }
+
+      function renderChat() {
+        document.querySelectorAll("[data-chat-tab]").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.chatTab === socialState.activeTab);
+        });
+        const items = socialState.items[socialState.activeTab] || [];
+        chatListEl.innerHTML = "";
+        items.forEach(item => {
+          const li = document.createElement("li");
+          li.textContent = item.name;
+          li.classList.toggle("selected", item.id === socialState.activeId);
+          li.addEventListener("click", () => {
+            socialState.activeId = item.id;
+            saveSocial();
+            renderChat();
+          });
+          chatListEl.appendChild(li);
+        });
+        renderChatMessages();
+      }
+
+      document.querySelectorAll("[data-chat-tab]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          socialState.activeTab = btn.dataset.chatTab;
+          socialState.activeId = null;
+          saveSocial();
+          renderChat();
+        });
+      });
+
+      chatAddBtn.addEventListener("click", () => {
+        const name = chatNameInput.value.trim(); if (!name) return;
+        const id = `${socialState.activeTab}_${Date.now()}`;
+        socialState.items[socialState.activeTab].push({ id, name });
+        socialState.messages[id] = [];
+        socialState.activeId = id;
+        chatNameInput.value = "";
+        saveSocial();
+        renderChat();
+      });
+
+      function sendSocialMessage() {
+        if (!socialState.activeId) return;
+        const text = chatMsgInput.value.trim(); if (!text) return;
+        if (!socialState.messages[socialState.activeId]) socialState.messages[socialState.activeId] = [];
+        socialState.messages[socialState.activeId].push({
+          text,
+          time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+        });
+        chatMsgInput.value = "";
+        saveSocial();
+        renderChatMessages();
+      }
+      chatSendBtn.addEventListener("click", sendSocialMessage);
+      chatMsgInput.addEventListener("keydown", e => { if (e.key === "Enter") sendSocialMessage(); });
+
       function renderVideos() {
         const vids = loadJSON("sb_videos_v4", [{ title: "DW Learn German", url: "https://learngerman.dw.com" }]);
         document.getElementById("videos-list").innerHTML = vids.map(v => `<div class="item"><a href="${v.url}" target="_blank" rel="noopener">${v.title}</a></div>`).join("");
@@ -519,7 +658,7 @@
       }
       document.getElementById("news-reload").addEventListener("click", loadNews);
 
-      renderProfile(); renderContacts(); renderGroup(); renderVideos(); loadNews();
+      renderProfile(); renderContacts(); renderGroup(); renderChat(); renderVideos(); loadNews();
     });
   </script>
 </body>
