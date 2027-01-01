@@ -1,3 +1,33 @@
+const LANG_NAMES = {
+  en: "English",
+  de: "German",
+  gsw: "Swiss German",
+  fa: "Persian (Farsi)",
+  fr: "French",
+  it: "Italian",
+  ar: "Arabic",
+  tr: "Turkish",
+  es: "Spanish",
+  pt: "Portuguese",
+  ru: "Russian",
+  uk: "Ukrainian",
+  zh: "Chinese",
+  ja: "Japanese",
+  ko: "Korean",
+  hi: "Hindi",
+  ur: "Urdu",
+  nl: "Dutch",
+  sv: "Swedish",
+  pl: "Polish",
+  ku: "Kurdish"
+};
+
+function toLangName(val, fallback = "English") {
+  if (!val) return fallback;
+  const key = String(val).trim().toLowerCase();
+  return LANG_NAMES[key] || String(val).trim();
+}
+
 export default async function handler(req, res) {
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -31,8 +61,15 @@ export default async function handler(req, res) {
     const parts = [];
     let finalText = (text || prompt || "").trim();
 
-    if (mode === "translate") {
-      finalText = `Translate accurately from ${sourceLang || "auto"} to ${targetLang || "English"}. Return only the translation.\n\n${finalText}`;
+    const sourceLabel = toLangName(sourceLang, "auto-detected language");
+    const targetLabel = toLangName(targetLang, "English");
+
+    if (mode === "translate" || mode === "image_translate") {
+      const instruction =
+        `Translate strictly into ${targetLabel} (from ${sourceLabel}). ` +
+        `Do NOT translate into English unless ${targetLabel} is English. ` +
+        `Return ONLY the translated text.`;
+      finalText = finalText ? `${instruction}\n\n${finalText}` : instruction;
     } else if (profile?.canton) {
       finalText = `Canton: ${profile.canton}, Level: ${profile.level || "A2"}.\n${finalText}`;
     }
