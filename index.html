@@ -3,44 +3,298 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Schweiz Begleiter</title>
+  <title>همراه سوئیس | Schweiz Begleiter</title>
   <style>
-    body{margin:0;font-family:system-ui,sans-serif;background:#0b1120;color:#f8fafc;padding:16px}
-    .card{background:#111827;border:1px solid #334155;border-radius:12px;padding:14px;margin-bottom:12px}
-    textarea,select,button{width:100%;padding:10px;border-radius:8px;border:1px solid #334155;background:#0f172a;color:#fff;margin-top:8px;box-sizing:border-box}
-    button{background:#10b981;color:#052e16;font-weight:700;border:none;cursor:pointer}
-    pre{white-space:pre-wrap;background:#0f172a;padding:10px;border-radius:8px}
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #10b981;
+      --border: rgba(255, 255, 255, 0.12);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 78px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(11, 17, 32, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 { margin: 0; font-size: 16px; }
+    header small { color: var(--muted); font-size: 12px; }
+    main { max-width: 780px; margin: 0 auto; padding: 14px; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    h3 { margin: 0 0 10px; font-size: 15px; }
+    textarea, select, input, button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-2);
+      color: var(--text);
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    button {
+      background: var(--accent);
+      color: #052e16;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+    button.secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .out {
+      margin-top: 10px;
+      white-space: pre-wrap;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 12px;
+      border-radius: 10px;
+      min-height: 54px;
+      line-height: 1.6;
+    }
+    .news-item {
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .news-item:last-child { border-bottom: none; }
+    .news-item a { color: #34d399; text-decoration: none; font-weight: 600; }
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(11, 17, 32, 0.96);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+    nav button {
+      margin: 0;
+      padding: 8px 2px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 8px;
+    }
+    nav button.active {
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h3>همراه سوئیس (مترجم و دستیار)</h3>
-    <select id="lang"><option value="de">آلمانی</option><option value="fa">فارسی</option><option value="fr">فرانسوی</option></select>
-    <textarea id="txt" placeholder="متن یا سؤال را بنویس..."></textarea>
-    <button id="go">ارسال</button>
-    <pre id="out">آماده</pre>
-  </div>
-  <div class="card">
-    <h3>اخبار زنده سوئیس</h3>
-    <div id="news">در حال بارگذاری...</div>
-  </div>
+  <header>
+    <div>
+      <h1>همراه سوئیس</h1>
+      <small id="status-kanton">کانتون: ثبت‌نشده</small>
+    </div>
+    <small>PWA</small>
+  </header>
+
+  <main>
+    <section id="tab-translate" class="panel active">
+      <div class="card">
+        <h3>مترجم متن</h3>
+        <select id="tr-lang">
+          <option value="de">آلمانی</option>
+          <option value="fa">فارسی</option>
+          <option value="fr">فرانسوی</option>
+          <option value="it">ایتالیایی</option>
+        </select>
+        <textarea id="tr-input" rows="4" placeholder="متن را بنویس..."></textarea>
+        <button id="tr-btn">ترجمه کن</button>
+        <div id="tr-out" class="out">آماده</div>
+      </div>
+    </section>
+
+    <section id="tab-chat" class="panel">
+      <div class="card">
+        <h3>چت و دستیار هوشمند</h3>
+        <textarea id="chat-input" rows="4" placeholder="سؤالت را درباره اقامت، کار، زبان یا امور اداری بپرس..."></textarea>
+        <button id="chat-btn">ارسال به دستیار</button>
+        <div id="chat-out" class="out">پاسخ دستیار اینجا نمایش داده می‌شود.</div>
+      </div>
+    </section>
+
+    <section id="tab-news" class="panel">
+      <div class="card">
+        <h3>اخبار زنده سوئیس</h3>
+        <button class="secondary" id="news-reload">به‌روزرسانی خبرها</button>
+        <div id="news-list" class="out">در حال بارگذاری...</div>
+      </div>
+    </section>
+
+    <section id="tab-merge" class="panel">
+      <div class="card">
+        <h3>ادغام و خلاصه‌سازی متن‌ها</h3>
+        <textarea id="merge-a" rows="3" placeholder="متن یا یادداشت اول..."></textarea>
+        <textarea id="merge-b" rows="3" placeholder="متن یا یادداشت دوم..."></textarea>
+        <button id="merge-btn">ادغام و تمیزسازی</button>
+        <div id="merge-out" class="out">خروجی ادغام‌شده اینجا می‌آید.</div>
+      </div>
+    </section>
+
+    <section id="tab-profile" class="panel">
+      <div class="card">
+        <h3>پروفایل و تنظیمات</h3>
+        <input id="p-name" placeholder="نام یا نام مستعار" />
+        <input id="p-kanton" placeholder="کانتون (مثلاً St. Gallen یا Obwalden)" />
+        <select id="p-level">
+          <option value="A1">سطح زبان: A1</option>
+          <option value="A2" selected>سطح زبان: A2</option>
+          <option value="B1">سطح زبان: B1</option>
+        </select>
+        <button id="p-save">ذخیره پروفایل</button>
+        <div id="p-out" class="out">اطلاعات در حافظه همین دستگاه ذخیره می‌شود.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button data-tab="translate" class="active">مترجم</button>
+    <button data-tab="chat">چت</button>
+    <button data-tab="news">اخبار</button>
+    <button data-tab="merge">ادغام</button>
+    <button data-tab="profile">پروفایل</button>
+  </nav>
+
   <script>
-    document.getElementById("go").onclick = async () => {
-      const out = document.getElementById("out");
-      out.textContent = "...";
+    const navButtons = [...document.querySelectorAll("nav button")];
+    const panels = [...document.querySelectorAll(".panel")];
+    navButtons.forEach(btn => {
+      btn.onclick = () => {
+        const target = btn.dataset.tab;
+        navButtons.forEach(b => b.classList.toggle("active", b === btn));
+        panels.forEach(p => p.classList.toggle("active", p.id === "tab-" + target));
+      };
+    });
+
+    async function callAI(payload) {
+      const r = await fetch("/api/ai", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      const text = await r.text();
       try {
-        const r = await fetch("/api/ai", {
-          method: "POST",
-          headers: {"Content-Type":"application/json"},
-          body: JSON.stringify({mode:"translate",targetLang:lang.value,text:txt.value})
-        });
-        const d = await r.json();
-        out.textContent = d.text || d.error || "بدون پاسخ";
-      } catch (e) { out.textContent = e.message; }
+        const d = JSON.parse(text);
+        return d.text || d.reply || d.error || "بدون پاسخ";
+      } catch {
+        return "پاسخ نامعتبر از سرور: " + text.slice(0, 120);
+      }
+    }
+
+    document.getElementById("tr-btn").onclick = async () => {
+      const out = document.getElementById("tr-out");
+      out.textContent = "در حال ترجمه...";
+      out.textContent = await callAI({
+        mode: "translate",
+        targetLang: document.getElementById("tr-lang").value,
+        text: document.getElementById("tr-input").value
+      });
     };
-    fetch("/api/news").then(r=>r.json()).then(d=>{
-      news.innerHTML = (d.items||[]).slice(0,5).map(i=>`<p><a style="color:#34d399" href="${i.link}" target="_blank">${i.title}</a></p>`).join("") || "خبری نیست";
-    }).catch(()=>news.textContent="خطای خبر");
+
+    document.getElementById("chat-btn").onclick = async () => {
+      const out = document.getElementById("chat-out");
+      const profile = JSON.parse(localStorage.getItem("sb_profile") || "{}");
+      out.textContent = "در حال فکر کردن...";
+      out.textContent = await callAI({
+        mode: "chat",
+        profile,
+        text: document.getElementById("chat-input").value
+      });
+    };
+
+    document.getElementById("merge-btn").onclick = async () => {
+      const out = document.getElementById("merge-out");
+      const a = document.getElementById("merge-a").value;
+      const b = document.getElementById("merge-b").value;
+      out.textContent = "در حال ادغام...";
+      out.textContent = await callAI({
+        mode: "merge",
+        text: `متن اول:\n${a}\n\nمتن دوم:\n${b}`
+      });
+    };
+
+    async function loadNews() {
+      const box = document.getElementById("news-list");
+      box.textContent = "در حال بارگذاری...";
+      try {
+        const r = await fetch("/api/news");
+        const d = await r.json();
+        const items = d.items || d.articles || [];
+        if (!items.length) {
+          box.textContent = "خبری دریافت نشد.";
+          return;
+        }
+        box.innerHTML = items.slice(0, 8).map(i =>
+          `<div class="news-item"><a href="${i.link || "#"}" target="_blank" rel="noopener">${i.title || "بدون عنوان"}</a></div>`
+        ).join("");
+      } catch (e) {
+        box.textContent = "خطای خبر: " + e.message;
+      }
+    }
+    document.getElementById("news-reload").onclick = loadNews;
+    loadNews();
+
+    const pName = document.getElementById("p-name");
+    const pKanton = document.getElementById("p-kanton");
+    const pLevel = document.getElementById("p-level");
+    const pOut = document.getElementById("p-out");
+    const statusKanton = document.getElementById("status-kanton");
+
+    function applyProfile() {
+      const saved = JSON.parse(localStorage.getItem("sb_profile") || "{}");
+      if (saved.name) pName.value = saved.name;
+      if (saved.kanton) {
+        pKanton.value = saved.kanton;
+        statusKanton.textContent = "کانتون: " + saved.kanton;
+      }
+      if (saved.level) pLevel.value = saved.level;
+    }
+    applyProfile();
+
+    document.getElementById("p-save").onclick = () => {
+      const data = {
+        name: pName.value.trim(),
+        kanton: pKanton.value.trim(),
+        level: pLevel.value
+      };
+      localStorage.setItem("sb_profile", JSON.stringify(data));
+      applyProfile();
+      pOut.textContent = "ذخیره شد.";
+    };
   </script>
 </body>
 </html>
