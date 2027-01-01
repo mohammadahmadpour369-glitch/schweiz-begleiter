@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="de" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Schweiz Begleiter</title>
+  <link id="dynamic-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22Schweiz%20Begleiter%22%2C%22short_name%22%3A%22SchweizApp%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230f766e%22%7D" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%230f766e'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='30' width='128' height='128' fill='url(%23g)'/%3E%3Cpath d='M64 22c-23 0-40 15-40 35 0 11 5 20 14 27l-5 20 21-10c3 1 6 1 10 1 23 0 40-15 40-35S87 22 64 22z' fill='%23fff'/%3E%3Crect x='58' y='40' width='12' height='34' rx='2' fill='%230f766e'/%3E%3Crect x='47' y='51' width='34' height='12' rx='2' fill='%230f766e'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1f2937;
+      --text: #f9fafb;
+      --muted: #9ca3af;
+      --accent: #10b981;
+      --accent-dark: #0f766e;
+      --border: rgba(255,255,255,0.1);
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding-bottom: 68px;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .app-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #10b981, #0f766e);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 6px 16px rgba(16,185,129,0.28);
+    }
+    .app-title { font-weight: 700; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .creator { font-size: 11px; color: var(--muted); }
+    .header-actions { display: flex; gap: 6px; align-items: center; }
+    .btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-dark));
+      border: none;
+      color: #fff;
+      font-weight: 600;
+    }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+    main {
+      width: 100%;
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 12px;
+      flex: 1;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .hidden { display: none !important; }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      padding: 6px 2px;
+      cursor: pointer;
+      border-radius: 10px;
+    }
+    .nav-btn .ico { font-size: 18px; }
+    .nav-btn.active { color: var(--accent); font-weight: 600; background: rgba(16,185,129,0.1); }
+
+    /* Telegram-style Chats */
+    .filter-row { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; padding-bottom: 2px; }
+    .room-list { display: flex; flex-direction: column; gap: 8px; }
+    .room-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .room-item:hover { border-color: rgba(16,185,129,0.45); }
+    .avatar {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #0ea5e9, #10b981);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .avatar.channel { background: linear-gradient(135deg, #f59e0b, #ef4444); }
+    .avatar.group { background: linear-gradient(135deg, #8b5cf6, #06b6d4); }
+    .room-meta { flex: 1; min-width: 0; }
+    .room-name { font-weight: 600; font-size: 14px; display: flex; align-items: center; gap: 6px; }
+    .badge {
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 99px;
+      background: rgba(16,185,129,0.18);
+      color: #6ee7b7;
+    }
+    .room-last { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .chat-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .msg {
+      background: var(--surface-2);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      max-width: 85%;
+      align-self: flex-start;
+    }
+    .msg.mine {
+      background: rgba(16,185,129,0.22);
+      border: 1px solid rgba(16,185,129,0.35);
+      align-self: flex-end;
+    }
+    .msg small { display: block; color: var(--muted); font-size: 11px; margin-bottom: 3px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .profile-hero { display: flex; align-items: center; gap: 14px; margin-bottom: 12px; }
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #0ea5e9);
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      font-weight: 700;
+      color: #fff;
+      flex-shrink: 0;
+    }
+    .hint { font-size: 12px; color: var(--muted); line-height: 1.5; }
+    .quick-links { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+    .link-card {
+      text-decoration: none;
+      color: var(--text);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    /* Google Translate compact bar */
+    #google_translate_element { margin-top: 8px; }
+    .goog-te-combo {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="app-icon" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 128 128">
+          <path d="M64 22c-23 0-40 15-40 35 0 11 5 20 14 27l-5 20 21-10c3 1 6 1 10 1 23 0 40-15 40-35S87 22 64 22z" fill="#fff"/>
+          <rect x="58" y="40" width="12" height="34" rx="2" fill="#0f766e"/>
+          <rect x="47" y="51" width="34" height="12" rx="2" fill="#0f766e"/>
+        </svg>
+      </div>
+      <div style="min-width:0">
+        <div class="app-title" id="appTitle">Schweiz Begleiter</div>
+        <div class="creator">Ersteller: Mohammad Ahmad pour</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-sm" id="renameBtn" title="App-Name ändern">✏️</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- 1. CHATS / GRUPPEN / KANÄLE (Telegram-Style) -->
+    <section id="tab-chats">
+      <div id="roomListView" class="card">
+        <div class="row" style="justify-content:space-between; margin-bottom:10px;">
+          <h3 style="margin:0;">Chats, Gruppen & Kanäle</h3>
+          <button class="btn btn-primary btn-sm" id="openNewRoomBtn">+ Neu</button>
+        </div>
+        <div class="filter-row">
+          <button class="btn btn-primary btn-sm filter-btn" data-filter="all">Alle</button>
+          <button class="btn btn-sm filter-btn" data-filter="chat">Chats</button>
+          <button class="btn btn-sm filter-btn" data-filter="group">Gruppen</button>
+          <button class="btn btn-sm filter-btn" data-filter="channel">Kanäle</button>
+        </div>
+        <div id="newRoomBox" class="card hidden" style="background:var(--bg); margin-bottom:10px;">
+          <div class="grid-2">
+            <select id="newRoomType">
+              <option value="chat">Privater Chat</option>
+              <option value="group">Gruppe</option>
+              <option value="channel">Kanal</option>
+            </select>
+            <input id="newRoomName" type="text" placeholder="Name eingeben..." />
+          </div>
+          <div class="row" style="margin-top:8px;">
+            <button class="btn btn-primary btn-sm" id="createRoomBtn">Erstellen</button>
+            <button class="btn btn-sm" id="cancelRoomBtn">Abbrechen</button>
+          </div>
+        </div>
+        <div class="room-list" id="roomList"></div>
+      </div>
+
+      <div id="chatView" class="card hidden">
+        <div class="row" style="justify-content:space-between;">
+          <div class="row">
+            <button class="btn btn-sm" id="backToRoomsBtn">← Zurück</button>
+            <div>
+              <div id="activeRoomTitle" style="font-weight:700; font-size:15px;"></div>
+              <div id="activeRoomSub" class="creator"></div>
+            </div>
+          </div>
+        </div>
+        <div class="chat-box" id="chatBox"></div>
+        <div class="row">
+          <input id="chatInput" type="text" placeholder="Nachricht schreiben..." />
+          <button class="btn btn-primary" id="sendBtn">Senden</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. ÜBERSETZER (Alle Sprachen der Welt) -->
+    <section id="tab-translate" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Übersetzer (Alle Sprachen der Welt)</h3>
+        <p class="hint">Übersetze Nachrichten, Briefe oder die gesamte App direkt in jede Sprache der Welt.</p>
+        <label>App-Sprache automatisch übersetzen:</label>
+        <div id="google_translate_element"></div>
+      </div>
+
+      <div class="card">
+        <h4 style="margin-top:0;">Schnell-Übersetzung für Text</h4>
+        <div class="grid-2">
+          <div>
+            <label>Von</label>
+            <select id="srcLang">
+              <option value="auto">Automatisch erkennen</option>
+              <option value="de">Deutsch</option>
+              <option value="fa">Persisch (فارسی)</option>
+              <option value="en">Englisch</option>
+              <option value="ar">Arabisch (العربية)</option>
+              <option value="fr">Französisch</option>
+              <option value="it">Italienisch</option>
+              <option value="tr">Türkisch</option>
+              <option value="uk">Ukrainisch</option>
+              <option value="ti">Tigrinya</option>
+              <option value="es">Spanisch</option>
+            </select>
+          </div>
+          <div>
+            <label>Nach</label>
+            <select id="dstLang">
+              <option value="de">Deutsch</option>
+              <option value="fa">Persisch (فارسی)</option>
+              <option value="en">Englisch</option>
+              <option value="ar">Arabisch (العربية)</option>
+              <option value="fr">Französisch</option>
+              <option value="it">Italienisch</option>
+              <option value="tr">Türkisch</option>
+              <option value="uk">Ukrainisch</option>
+              <option value="ti">Tigrinya</option>
+              <option value="es">Spanisch</option>
+            </select>
+          </div>
+        </div>
+        <label>Text eingeben</label>
+        <textarea id="translateInput" placeholder="Text hier einfügen..."></textarea>
+        <div class="row" style="margin-top:8px;">
+          <button class="btn btn-primary" id="openGTranslateBtn" style="flex:1;">In Google Übersetzer öffnen (Alle Sprachen)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NAVIGATION (Routenplanung) -->
+    <section id="tab-nav" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Navigation & Routenplanung</h3>
+        <label>Startpunkt (leer lassen für aktuellen Standort)</label>
+        <input id="navOrigin" type="text" placeholder="z. B. Sachseln oder aktueller Standort" />
+        <label>Zieladresse / Ort</label>
+        <input id="navDest" type="text" placeholder="z. B. Bahnhof Luzern, Gemeinde, Arzt..." />
+        <label>Verkehrsmittel</label>
+        <select id="navMode">
+          <option value="transit">Öffentlicher Verkehr (Zug / Bus)</option>
+          <option value="walking">Zu Fuss</option>
+          <option value="driving">Auto</option>
+          <option value="bicycling">Fahrrad</option>
+        </select>
+        <div class="row" style="margin-top:12px;">
+          <button class="btn btn-primary" id="startNavBtn" style="flex:1;">Route starten (Google Maps)</button>
+        </div>
+        <div class="quick-links">
+          <a class="link-card" href="https://www.sbb.ch/de" target="_blank" rel="noopener">🚆 SBB Fahrplan</a>
+          <a class="link-card" href="https://www.google.com/maps/search/Bahnhof+in+der+Nähe" target="_blank" rel="noopener">📍 Nächster Bahnhof</a>
+          <a class="link-card" href="https://www.google.com/maps/search/Apotheke+in+der+Nähe" target="_blank" rel="noopener">💊 Apotheke</a>
+          <a class="link-card" href="https://www.google.com/maps/search/Gemeindeverwaltung+in+der+Nähe" target="_blank" rel="noopener">🏛️ Gemeinde</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. PROFIL -->
+    <section id="tab-profile" class="hidden">
+      <div class="card">
+        <div class="profile-hero">
+          <div class="profile-avatar" id="profileInitial">G</div>
+          <div>
+            <div id="profileDisplayName" style="font-size:18px; font-weight:700;">Gast</div>
+            <div id="profileDisplayMeta" class="creator">Kanton: St. Gallen • Sprache: Deutsch</div>
+          </div>
+        </div>
+        <label>Dein Name</label>
+        <input id="profileName" type="text" placeholder="Vor- und Nachname" />
+        <label>Benutzername (@username)</label>
+        <input id="profileUsername" type="text" placeholder="@name" />
+        <label>Stadt / Kanton</label>
+        <input id="profileCity" type="text" placeholder="z. B. St. Gallen" />
+        <label>Kurze Bio / Info</label>
+        <textarea id="profileBio" placeholder="Etwas über dich..."></textarea>
+        <div class="row" style="margin-top:10px;">
+          <button class="btn btn-primary" id="saveProfileBtn" style="flex:1;">Profil speichern</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. KONTAKT MIT DEM ERSTELLER -->
+    <section id="tab-contact" class="hidden">
+      <div class="card">
+        <h3 style="margin-top:0;">Kontakt zum Ersteller</h3>
+        <div class="profile-hero">
+          <div class="profile-avatar" style="background:linear-gradient(135deg,#10b981,#0f766e);">M</div>
+          <div>
+            <div style="font-size:17px; font-weight:700;">Mohammad Ahmad pour</div>
+            <div class="creator">Entwickler & Administrator • Schweiz Begleiter</div>
+          </div>
+        </div>
+        <p class="hint">Hast du Fragen, Verbesserungsvorschläge oder brauchst du Hilfe? Sende direkt eine Nachricht an den Ersteller:</p>
+        <label>Dein Name</label>
+        <input id="contactName" type="text" placeholder="Dein Name" />
+        <label>Deine Nachricht</label>
+        <textarea id="contactMsg" placeholder="Schreibe hier deine Nachricht an Mohammad Ahmad pour..."></textarea>
+        <div class="row" style="margin-top:10px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="sendCreatorChatBtn" style="flex:1;">💬 Im Chat an Ersteller senden</button>
+          <button class="btn" id="sendCreatorEmailBtn">✉️ Per E-Mail öffnen</button>
+        </div>
+        <div id="contactStatus" class="hint" style="color:#6ee7b7; margin-top:8px;"></div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-tab="chats"><span class="ico">💬</span><span>Chats</span></button>
+    <button class="nav-btn" data-tab="translate"><span class="ico">🌍</span><span>Übersetzer</span></button>
+    <button class="nav-btn" data-tab="nav"><span class="ico">🧭</span><span>Navigation</span></button>
+    <button class="nav-btn" data-tab="profile"><span class="ico">👤</span><span>Profil</span></button>
+    <button class="nav-btn" data-tab="contact"><span class="ico">📩</span><span>Ersteller</span></button>
+  </nav>
+
+  <script>
+    const STORAGE_KEY = "schweiz_begleiter_v2";
+    const defaultState = {
+      appName: "Schweiz Begleiter",
+      filter: "all",
+      activeRoomId: null,
+      profile: {
+        name: "Gast",
+        username: "@gast",
+        city: "Schweiz",
+        bio: "Willkommen bei Schweiz Begleiter"
+      },
+      rooms: [
+        {
+          id: "ch_news",
+          type: "channel",
+          name: "Schweiz Infos & News",
+          desc: "Offizieller Informationskanal",
+          messages: [
+            { sender: "Kanal", text: "Willkommen! Hier findest du wichtige Hinweise zu Behörden, Alltag und Kursen.", mine: false }
+          ]
+        },
+        {
+          id: "grp_all",
+          type: "group",
+          name: "Allgemeine Gruppe",
+          desc: "Austausch & Hilfe auf Deutsch",
+          messages: [
+            { sender: "Admin", text: "Hallo zusammen! Stellt hier gerne eure Fragen.", mine: false }
+          ]
+        },
+        {
+          id: "grp_de",
+          type: "group",
+          name: "Deutsch Lernen (A2 / B1)",
+          desc: "Üben, Vokabeln & Schreiben",
+          messages: [
+            { sender: "Lehrer", text: "Heute üben wir: Guten Tag, ich habe einen Termin.", mine: false }
+          ]
+        },
+        {
+          id: "chat_creator",
+          type: "chat",
+          name: "Mohammad Ahmad pour",
+          desc: "Direkter Chat mit dem Ersteller",
+          messages: [
+            { sender: "Mohammad Ahmad pour", text: "Hallo! Wenn du Hilfe brauchst oder Ideen für die App hast, schreib mir hier direkt.", mine: false }
+          ]
+        }
+      ]
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null") || defaultState;
+    function save() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+    // Title / Rename
+    function renderTitle() {
+      document.getElementById("appTitle").textContent = state.appName;
+      document.title = state.appName;
+    }
+    document.getElementById("renameBtn").addEventListener("click", () => {
+      const next = prompt("Neuen App-Namen eingeben:", state.appName);
+      if (next && next.trim()) {
+        state.appName = next.trim();
+        save();
+        renderTitle();
+      }
+    });
+
+    // Bottom Navigation
+    document.querySelectorAll(".nav-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const target = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b === btn));
+        ["chats", "translate", "nav", "profile", "contact"].forEach(id => {
+          document.getElementById("tab-" + id).classList.toggle("hidden", id !== target);
+        });
+      });
+    });
+
+    // Chats / Groups / Channels
+    function typeLabel(t) {
+      if (t === "channel") return "Kanal";
+      if (t === "group") return "Gruppe";
+      return "Chat";
+    }
+    function renderRooms() {
+      const listEl = document.getElementById("roomList");
+      const filtered = state.rooms.filter(r => state.filter === "all" || r.type === state.filter);
+      listEl.innerHTML = filtered.map(r => {
+        const last = r.messages.length ? r.messages[r.messages.length - 1].text : "Keine Nachrichten";
+        const initial = (r.name || "?").charAt(0).toUpperCase();
+        return `
+          <div class="room-item" data-id="${r.id}">
+            <div class="avatar ${r.type}">${initial}</div>
+            <div class="room-meta">
+              <div class="room-name">${r.name} <span class="badge">${typeLabel(r.type)}</span></div>
+              <div class="room-last">${last}</div>
+            </div>
+          </div>`;
+      }).join("");
+      listEl.querySelectorAll(".room-item").forEach(el => {
+        el.addEventListener("click", () => openRoom(el.dataset.id));
+      });
+    }
+    function openRoom(id) {
+      state.activeRoomId = id;
+      const room = state.rooms.find(r => r.id === id);
+      if (!room) return;
+      document.getElementById("roomListView").classList.add("hidden");
+      document.getElementById("chatView").classList.remove("hidden");
+      document.getElementById("activeRoomTitle").textContent = room.name;
+      document.getElementById("activeRoomSub").textContent = `${typeLabel(room.type)} • ${room.desc || ""}`;
+      renderMessages(room);
+    }
+    function renderMessages(room) {
+      const box = document.getElementById("chatBox");
+      box.innerHTML = room.messages.map(m =>
+        `<div class="msg ${m.mine ? "mine" : ""}"><small>${m.sender}</small>${m.text}</div>`
+      ).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+    document.getElementById("backToRoomsBtn").addEventListener("click", () => {
+      state.activeRoomId = null;
+      document.getElementById("chatView").classList.add("hidden");
+      document.getElementById("roomListView").classList.remove("hidden");
+      renderRooms();
+    });
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.filter = btn.dataset.filter;
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.toggle("btn-primary", b === btn));
+        renderRooms();
+      });
+    });
+    document.getElementById("openNewRoomBtn").addEventListener("click", () => {
+      document.getElementById("newRoomBox").classList.toggle("hidden");
+    });
+    document.getElementById("cancelRoomBtn").addEventListener("click", () => {
+      document.getElementById("newRoomBox").classList.add("hidden");
+    });
+    document.getElementById("createRoomBtn").addEventListener("click", () => {
+      const type = document.getElementById("newRoomType").value;
+      const name = document.getElementById("newRoomName").value.trim();
+      if (!name) return;
+      const room = {
+        id: "r_" + Date.now(),
+        type,
+        name,
+        desc: type === "channel" ? "Neuer Kanal" : (type === "group" ? "Neue Gruppe" : "Privater Chat"),
+        messages: [{ sender: "System", text: `${name} wurde erstellt.`, mine: false }]
+      };
+      state.rooms.unshift(room);
+      document.getElementById("newRoomName").value = "";
+      document.getElementById("newRoomBox").classList.add("hidden");
+      save();
+      renderRooms();
+      openRoom(room.id);
+    });
+    function sendChatMessage() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text || !state.activeRoomId) return;
+      const room = state.rooms.find(r => r.id === state.activeRoomId);
+      if (!room) return;
+      room.messages.push({ sender: state.profile.name || "Gast", text, mine: true });
+      input.value = "";
+      save();
+      renderMessages(room);
+    }
+    document.getElementById("sendBtn").addEventListener("click", sendChatMessage);
+    document.getElementById("chatInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") sendChatMessage();
+    });
+
+    // Translate
+    document.getElementById("openGTranslateBtn").addEventListener("click", () => {
+      const sl = document.getElementById("srcLang").value;
+      const tl = document.getElementById("dstLang").value;
+      const text = encodeURIComponent(document.getElementById("translateInput").value.trim());
+      const url = `https://translate.google.com/?sl=${sl}&tl=${tl}&text=${text}&op=translate`;
+      window.open(url, "_blank", "noopener");
+    });
+
+    // Navigation
+    document.getElementById("startNavBtn").addEventListener("click", () => {
+      const origin = encodeURIComponent(document.getElementById("navOrigin").value.trim());
+      const dest = encodeURIComponent(document.getElementById("navDest").value.trim());
+      const mode = document.getElementById("navMode").value;
+      if (!dest) {
+        alert("Bitte zuerst ein Ziel eingeben.");
+        return;
+      }
+      const url = origin
+        ? `https://www.google.com/maps/dir/?api=1&origin=${origin}&destination=${dest}&travelmode=${mode}`
+        : `https://www.google.com/maps/dir/?api=1&destination=${dest}&travelmode=${mode}`;
+      window.open(url, "_blank", "noopener");
+    });
+
+    // Profile
+    function renderProfile() {
+      const p = state.profile;
+      document.getElementById("profileName").value = p.name || "";
+      document.getElementById("profileUsername").value = p.username || "";
+      document.getElementById("profileCity").value = p.city || "";
+      document.getElementById("profileBio").value = p.bio || "";
+      document.getElementById("profileDisplayName").textContent = p.name || "Gast";
+      document.getElementById("profileDisplayMeta").textContent = `${p.username || "@gast"} • ${p.city || "Schweiz"}`;
+      document.getElementById("profileInitial").textContent = (p.name || "G").charAt(0).toUpperCase();
+    }
+    document.getElementById("saveProfileBtn").addEventListener("click", () => {
+      state.profile = {
+        name: document.getElementById("profileName").value.trim() || "Gast",
+        username: document.getElementById("profileUsername").value.trim() || "@gast",
+        city: document.getElementById("profileCity").value.trim() || "Schweiz",
+        bio: document.getElementById("profileBio").value.trim()
+      };
+      save();
+      renderProfile();
+      alert("Profil gespeichert!");
+    });
+
+    // Contact Creator
+    document.getElementById("sendCreatorChatBtn").addEventListener("click", () => {
+      const sender = document.getElementById("contactName").value.trim() || state.profile.name || "Gast";
+      const text = document.getElementById("contactMsg").value.trim();
+      if (!text) return;
+      const creatorRoom = state.rooms.find(r => r.id === "chat_creator");
+      if (creatorRoom) {
+        creatorRoom.messages.push({ sender, text, mine: true });
+        save();
+      }
+      document.getElementById("contactMsg").value = "";
+      document.getElementById("contactStatus").textContent = "Nachricht wurde im Chat an Mohammad Ahmad pour gespeichert!";
+      document.querySelector('.nav-btn[data-tab="chats"]').click();
+      openRoom("chat_creator");
+    });
+    document.getElementById("sendCreatorEmailBtn").addEventListener("click", () => {
+      const sender = document.getElementById("contactName").value.trim() || state.profile.name || "Gast";
+      const text = document.getElementById("contactMsg").value.trim();
+      const subject = encodeURIComponent(`Nachricht von ${sender} (Schweiz Begleiter)`);
+      const body = encodeURIComponent(text);
+      window.location.href = `mailto:?subject=${subject}&body=${body}`;
+    });
+
+    renderTitle();
+    renderRooms();
+    renderProfile();
+  </script>
+
+  <!-- Google Translate Widget for ALL world languages -->
+  <script type="text/javascript">
+    function googleTranslateElementInit() {
+      new google.translate.TranslateElement({
+        pageLanguage: 'de',
+        autoDisplay: false
+      }, 'google_translate_element');
+    }
+  </script>
+  <script type="text/javascript" src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
